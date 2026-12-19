@@ -7,6 +7,7 @@ import { startOfToday } from "@/lib/dates";
 import {
   MEMBERSHIP_TABS,
   membershipFilter as tabFilter,
+  membershipOrderBy,
   type MembershipTab,
 } from "@/lib/membership-filter";
 export { MEMBERSHIP_TABS, type MembershipTab };
@@ -100,11 +101,7 @@ export async function getMemberships({
     query || scan ? db.membership.count({ where }) : Promise.resolve(null),
     db.membership.findMany({
       where,
-      // Renewals surface the most urgent first; other tabs read alphabetically.
-      orderBy:
-        tab === "renewals" || tab === "overdue"
-          ? { nextRenewalDate: "asc" }
-          : { member: { name: "asc" } },
+      orderBy: membershipOrderBy(tab),
       skip: (page - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
       select: {

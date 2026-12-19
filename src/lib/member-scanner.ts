@@ -1,3 +1,4 @@
+import { RENEWAL_LOOKAHEAD_DAYS } from "./membership-filter";
 import type { PrismaClient } from "@/generated/prisma/client";
 import { startOfToday } from "./dates";
 import { receiptBranchName } from "./branch-receipt";
@@ -150,7 +151,7 @@ export function scannerRenewalStatus(profile: ScannerRecord["profile"], now = ne
   if (days === 0)
     return { label: "Due today", detail: "Membership renewal is due today.", pending: true };
   return {
-    label: days < 7 ? "Upcoming renewal" : "Active",
+    label: days <= RENEWAL_LOOKAHEAD_DAYS ? "Upcoming renewal" : "Active",
     detail: `Next renewal in ${days} day${days === 1 ? "" : "s"}.`,
     pending: false,
   };

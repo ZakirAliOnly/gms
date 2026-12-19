@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from "@/generated/prisma/client";
-import { startOfToday, startOfDaysFromNow } from "./dates";
+import { renewalWindow } from "./membership-filter";
 
 /** Count overlapping tabs in one scoped scan rather than four round trips. */
 export async function membershipCounts(
@@ -7,8 +7,7 @@ export async function membershipCounts(
   tenantId: string,
   now = new Date()
 ) {
-  const today = startOfToday(now);
-  const weekEnd = startOfDaysFromNow(7, now);
+  const { gte: today, lt: weekEnd } = renewalWindow(now);
   const [counts] = await db.$queryRaw<
     { active: number; renewals: number; overdue: number; expired: number }[]
   >(Prisma.sql`

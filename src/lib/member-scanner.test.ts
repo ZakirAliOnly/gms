@@ -45,3 +45,12 @@ test("scanner renewal status uses Karachi dates and does not treat cancellation 
   );
   assert.equal(scannerRenewalStatus({ ...base, membership: null }, now).label, "No membership");
 });
+
+test("scanner includes the last minute of day seven and excludes day eight", () => {
+  const now = new Date("2026-11-01T08:00:00Z");
+  const label = (nextRenewalDate: string) =>
+    scannerRenewalStatus({ ...base, membership: { ...base.membership!, nextRenewalDate } }, now)
+      .label;
+  assert.equal(label("2026-11-08T18:59:00Z"), "Upcoming renewal");
+  assert.equal(label("2026-11-08T19:00:00Z"), "Active");
+});
